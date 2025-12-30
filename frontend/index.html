@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Wheel Pricing Calculator</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input,
+        select {
+            margin-top: 5px;
+            padding: 5px;
+            width: 200px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 15px;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Wheel Pricing Calculator</h2>
+
+    <label>Wheel Size (inches)
+        <input type="number" id="wheelSize" />
+    </label>
+
+    <label>Service Type
+        <select id="serviceType">
+            <option value="off_car">Off Car</option>
+            <option value="on_car">On Car</option>
+        </select>
+    </label>
+
+    <label>Wheel Type
+        <select id="wheelType">
+            <option value="alloy">Alloy</option>
+            <option value="forged">Forged</option>
+            <option value="chrome">Chrome</option>
+        </select>
+    </label>
+
+    <label>Color Type
+        <select id="colorType">
+            <option value="standard">Standard</option>
+            <option value="special">Special</option>
+            <option value="candy">Candy</option>
+        </select>
+    </label>
+
+    <button onclick="getPrice()">Get Price</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function getPrice() {
+            const wheelSize = parseInt(document.getElementById("wheelSize").value);
+            const serviceType = document.getElementById("serviceType").value;
+            const wheelType = document.getElementById("wheelType").value;
+            const colorType = document.getElementById("colorType").value;
+
+            const response = await fetch("http://localhost:3000/calculate-price", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ wheelSize, serviceType, wheelType, colorType })
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                document.getElementById("result").innerText = "Error: " + data.error;
+            } else {
+                document.getElementById("result").innerText =
+                    `Price per Wheel: $${data.pricePerWheel}\nTotal Price (4 wheels): $${data.totalPrice}`;
+            }
+        }
+    </script>
+</body>
+
+</html>
